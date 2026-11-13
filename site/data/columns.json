@@ -127,7 +127,7 @@
  "units_major_street_apt": {
   "label": "units_major_street_apt",
   "unit": "units",
-  "desc": "Units in a small apartment building on a lot abutting a major street, where it beats the multiplex and garden suite together: six storeys on a 25 m long envelope (stepping in 7.5 m from each side past 25 m on lots over 20 m wide), 1.8 m side yards, 7.5 m rear, 50% coverage, 30% circulation, 700 sq ft units, at most 10."
+  "desc": "Units in a small apartment building on a lot abutting a major street, built only where it reaches the full 10 units; short of that the lot falls back to the multiplex and garden suite. Six storeys on a 25 m long envelope (stepping in 7.5 m from each side past 25 m on lots over 20 m wide), 1.8 m side yards, 7.5 m rear, 50% coverage, 30% circulation, 700 sq ft units, at most 10."
  },
  "total_gfa_sqft": {
   "label": "total_gfa_sqft",

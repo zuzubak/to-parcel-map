@@ -67,6 +67,17 @@ body {
   margin: 0;
 }
 
+.controls label.check + label.check { margin-top: 6px; }
+
+/* the major-streets line, as a legend swatch beside its toggle; matches MAJOR_STREET_COLOUR */
+.line-sw {
+  width: 16px;
+  height: 3px;
+  border-radius: 2px;
+  background: #d4317a;
+  flex: 0 0 auto;
+}
+
 .legend { margin-top: 2px; }
 
 .legend-row {

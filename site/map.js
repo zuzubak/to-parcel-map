@@ -29,6 +29,7 @@
     "neither":    "#8c8c8c",   // no path yields a unit
   };
   const NO_DATA = "#d9d9d9";
+  const MAJOR_STREET_COLOUR = "#d4317a";   // clear of every zone and ramp colour
 
   // Sequential ramp, matching the one used across the other maps on the site.
   const RAMP = ["#cde2fb", "#9ec5f4", "#5598e7", "#2a78d6", "#1c5cab", "#0d366b"];
@@ -330,6 +331,23 @@
         paint: { "fill-color": "#3a3a3a", "fill-opacity": 0.45 },
       });
 
+      // Major Streets where a small apartment building is permitted (By-law 608-2024),
+      // expressways out -- the same lines the model's abutting test uses. Drawn on top so
+      // they read over the parcel fills; plain GeoJSON, since it is only a few MB.
+      map.addSource("major-streets", { type: "geojson", data: base + "data/major_streets.geojson" });
+      map.addLayer({
+        id: "major-streets",
+        type: "line",
+        source: "major-streets",
+        // off until the checkbox is ticked
+        layout: { "line-cap": "round", "line-join": "round", visibility: "none" },
+        paint: {
+          "line-color": MAJOR_STREET_COLOUR,
+          "line-width": ["interpolate", ["linear"], ["zoom"], 10, 1.2, 14, 3, 17, 6],
+          "line-opacity": 0.85,
+        },
+      });
+
       renderLegend("zone");
       updateZoomNote();
     });
@@ -380,6 +398,10 @@
     });
     document.getElementById("show-footprints").addEventListener("change", (e) => {
       map.setLayoutProperty("footprints-fill", "visibility",
+                            e.target.checked ? "visible" : "none");
+    });
+    document.getElementById("show-major-streets").addEventListener("change", (e) => {
+      map.setLayoutProperty("major-streets", "visibility",
                             e.target.checked ? "visible" : "none");
     });
     document.getElementById("panel-close").addEventListener("click", () => {

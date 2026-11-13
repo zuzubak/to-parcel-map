@@ -5,6 +5,7 @@ Two PMTiles archives plus a small column dictionary:
   site/data/parcels.pmtiles     413k Toronto parcels in the R/RD/RS/RT/RM zones, carrying the
                                 model inputs the map colours by and shows on click
   site/data/footprints.pmtiles  428k building footprints, geometry and height only
+  site/data/major_streets.geojson  the Major Streets an apartment may abut, expressways out
   site/data/columns.json        field labels and units, read straight from the TRREB column
                                 dictionary so the two cannot drift
 
@@ -153,6 +154,30 @@ def build_footprints(trreb, tmp, out_dir):
     tippecanoe(src, os.path.join(out_dir, "footprints.pmtiles"), "footprints", 13, 16)
 
 
+def build_major_streets(trreb, out_dir):
+    """The Major Streets where By-law 608-2024 permits a small apartment building, as plain
+    GeoJSON: a few thousand segments, small enough not to need tiling. Expressways and ramps
+    are dropped with the same pattern toronto_envelope.py uses for the abutting test, so the
+    lines drawn are exactly the ones the model counts."""
+    log("major streets")
+    sys.path.insert(0, os.path.join(trreb, "scripts"))
+    from toronto_envelope import EXPRESSWAY_RE  # noqa: E402
+
+    m = gpd.read_file(os.path.join(trreb, "data/raw/zoning/toronto_zoning_major_streets.gpkg"))
+    m = m[m.geometry.notna()]
+    xway = m.ROAD_NAME.str.contains(EXPRESSWAY_RE, case=False, regex=True, na=False)
+    m = m[~xway]
+    # the layer mixes "ELLESMERE RD" and "Ellesmere Rd"; one feature per street name
+    m["name"] = m.ROAD_NAME.fillna("").str.title()
+    m = m[["name", "geometry"]].dissolve(by="name", as_index=False)
+    m = m.to_crs(4326)
+    m["geometry"] = m.geometry.simplify(0.00001)   # ~1 m, invisible at any zoom drawn
+    p = os.path.join(out_dir, "major_streets.geojson")
+    m.to_file(p, driver="GeoJSON", COORDINATE_PRECISION=6)
+    log(f"  {(~xway).sum():,} segments ({xway.sum():,} expressway/ramp dropped) "
+        f"-> {len(m):,} streets, {os.path.getsize(p) / 1e6:.1f} MB")
+
+
 def build_columns(trreb, out_dir):
     """Field labels for the detail panel, lifted from the TRREB dictionary so the map and the
     data documentation stay in step."""
@@ -177,6 +202,7 @@ def main(trreb, out_dir):
     with tempfile.TemporaryDirectory() as tmp:
         build_parcels(trreb, tmp, out_dir)
         build_footprints(trreb, tmp, out_dir)
+    build_major_streets(trreb, out_dir)
     build_columns(trreb, out_dir)
     for f in sorted(os.listdir(out_dir)):
         log(f"  {os.path.getsize(os.path.join(out_dir, f)) / 1e6:8.1f} MB  {f}")
